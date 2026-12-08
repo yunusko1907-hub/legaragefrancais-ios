@@ -62,6 +62,14 @@ jobs:
 
           npx cap add ios
 
+          # Autorisations requises par Apple (résout le crash Guideline 2.1a)
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 'Le Garage Français utilise votre appareil photo pour vous permettre de photographier votre garage ou vos documents d’atelier.'" ios/App/App/Info.plist || true
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'Le Garage Français accède à votre photothèque pour vous permettre de sélectionner les photos de votre garage.'" ios/App/App/Info.plist || true
+
+          # Passage au Build 2 pour App Store Connect
+          /usr/libexec/PlistBuddy -c "Set :CFBundleVersion 2" ios/App/App/Info.plist || true
+          sed -i '' 's/CURRENT_PROJECT_VERSION = 1;/CURRENT_PROJECT_VERSION = 2;/g' ios/App/App.xcodeproj/project.pbxproj || true
+
       - name: Intégrer l'icône officielle de l'application
         run: |
           mkdir -p ios/App/App/Assets.xcassets/AppIcon.appiconset
